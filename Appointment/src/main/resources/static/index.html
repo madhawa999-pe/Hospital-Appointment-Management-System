@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Appointment System</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #eef3ff;
+            margin: 0;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 40%;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+        }
+
+        input {
+            width: 100%;
+            margin: 5px 0;
+            padding: 10px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        .add {
+            background: green;
+            color: white;
+        }
+
+        .del {
+            background: red;
+            color: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background: #34495e;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    Clinic Appointment System
+</div>
+
+<div class="container">
+
+    <!-- ADD BOX -->
+    <div class="box">
+        <h3>Add Appointment</h3>
+
+        <input id="id" placeholder="ID">
+        <input id="patientName" placeholder="Patient Name">
+        <input id="doctorName" placeholder="Doctor Name">
+        <input id="date" placeholder="Date (YYYY-MM-DD)">
+        <input id="time" placeholder="Time">
+        <input id="status" placeholder="Status">
+
+        <button class="add" onclick="add()">Add Appointment</button>
+    </div>
+
+    <!-- TABLE BOX -->
+    <div class="box">
+        <h3>Appointments</h3>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+
+            <tbody id="t"></tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+
+    const url = "http://localhost:8080/appointments";
+
+    /* AUTO LOAD WHEN PAGE OPENS */
+    window.onload = function () {
+        load();
+    };
+
+    /* ADD APPOINTMENT */
+    function add() {
+        fetch(url, {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({
+                id: document.getElementById("id").value,
+                patientName: document.getElementById("patientName").value,
+                doctorName: document.getElementById("doctorName").value,
+                date: document.getElementById("date").value,
+                time: document.getElementById("time").value,
+                status: document.getElementById("status").value
+            })
+        })
+        .then(res => res.json())
+        .then(() => {
+            clearForm();
+            load(); // refresh table after insert
+        });
+    }
+
+    /* LOAD FROM DATABASE */
+    function load() {
+        fetch(url)
+        .then(res => res.json())
+        .then(data => {
+
+            let rows = "";
+
+            data.forEach(a => {
+                rows += `
+                <tr>
+                    <td>${a.id}</td>
+                    <td>${a.patientName}</td>
+                    <td>${a.doctorName}</td>
+                    <td>${a.date}</td>
+                    <td>${a.time}</td>
+                    <td>${a.status}</td>
+                    <td>
+                        <button class="del" onclick="del(${a.id})">X</button>
+                    </td>
+                </tr>`;
+            });
+
+            document.getElementById("t").innerHTML = rows;
+        });
+    }
+
+    /* DELETE APPOINTMENT */
+    function del(id) {
+        fetch(url + "/" + id, { method: "DELETE" })
+        .then(() => load());
+    }
+
+    /* CLEAR FORM */
+    function clearForm() {
+        document.getElementById("id").value = "";
+        document.getElementById("patientName").value = "";
+        document.getElementById("doctorName").value = "";
+        document.getElementById("date").value = "";
+        document.getElementById("time").value = "";
+        document.getElementById("status").value = "";
+    }
+
+</script>
+
+</body>
+</html>
